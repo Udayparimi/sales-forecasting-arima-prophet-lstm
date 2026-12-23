@@ -1,6 +1,6 @@
 # Grocery sales | A 90-day forecast
 
-[Open in Colab](https://colab.research.google.com/github/Udayparimi/sales-forecasting-arima-prophet-lstm/blob/codex/analytics-evaluation/sales_forecasting_project.ipynb) · [View notebook](sales_forecasting_project.ipynb)
+[Open in Colab](https://colab.research.google.com/github/Udayparimi/sales-forecasting-arima-prophet-lstm/blob/main/sales_forecasting_project.ipynb) · [View notebook](sales_forecasting_project.ipynb)
 
 Can a fitted model beat repeating the last observed sales for each weekday for the next 90 days? Compare SARIMAX, Prophet and a recursive LSTM from one common cutoff.
 
