@@ -1,32 +1,19 @@
-# Sales Forecasting Project: ARIMA, Prophet, LSTM
+# Grocery sales | A 90-day forecast
 
-Predict daily sales for a grocery chain using time series models. **Prophet achieved best MAE of 74k on 90-day holdout**.
+[Open in Colab](https://colab.research.google.com/github/Udayparimi/sales-forecasting-arima-prophet-lstm/blob/codex/analytics-evaluation/sales_forecasting_project.ipynb) · [View notebook](sales_forecasting_project.ipynb)
 
-## Dataset
-- **Kaggle Store Sales**: 5+ years daily sales across 54 stores, 33 product families
-- Features: sales, onpromotion (promotional items), seasonality, trend
+Can a fitted model beat repeating the last week of grocery sales for the next 90 days? Compare SARIMAX, Prophet and a recursive LSTM from one common cutoff.
 
-## Models Implemented
-| Model | MAE | RMSE | Strengths |
-|-------|-----|------|-----------|
-| SARIMAX | 99k | 130k | Baseline with promotions |
-| **Prophet** | **74k** | **100k** | Best: seasonality + regressors |
-| LSTM | 99k | 130k | Neural net baseline |
+## Run the comparison
 
-## Key Insights
-- **Promotions boost sales** by ~38% intensity (promo_intensity feature)
-- **Seasonality**: Weekly peaks (Fridays), yearly cycles
-- **Trend**: Gradual upward sales growth
+1. Download and extract [Kaggle Store Sales](https://www.kaggle.com/competitions/store-sales-time-series-forecasting/data). Place `train.csv` in the notebook's working directory.
+2. Run all cells in order. The first cell installs the dependencies. For local use, start Jupyter with Python 3.11.
+3. Open `metrics.csv` for the leaderboard and `forecasts.csv` for daily predictions alongside actual sales. Inspect the rolling error plot to see when each model struggles.
 
-## How to run
-1. Upload `train.csv` from [Kaggle](https://www.kaggle.com/competitions/store-sales-time-series-forecasting/data)
-2. Open `sales_forecasting_project.ipynb` in Colab/Jupyter
-3. Run all cells
+## Reading the results
 
-## Visualizations
-- Forecast vs actual plots for all models
-- Prophet trend/seasonality decomposition
+Lower MAE means fewer units of error on an average day. RMSE gives larger misses more weight. Positive MAE improvement means the model beats the weekly baseline.
 
-![Prophet Forecast](https://via.placeholder.com/800x400?text=Prophet+Forecast+vs+Actual) <!-- Add screenshot here -->
+The notebook sums sales across stores and families for each recorded date. It assumes promotion counts are available when planning the forecast. Training dates follow the source calendar, which omits some holidays. The LSTM feeds its own predictions back into its 30-observation window. No actual holdout sales enter that window.
 
-Built with Python, Pandas, Statsmodels, Prophet, TensorFlow.
+The previous run used observed sales inside the LSTM forecast horizon. Rerun this version before comparing model scores. A single cutoff cannot establish performance across all seasons.
