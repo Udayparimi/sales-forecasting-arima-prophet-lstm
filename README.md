@@ -7,7 +7,7 @@ Can a fitted model beat repeating the last observed sales for each weekday for t
 ## Run the comparison
 
 1. Download and extract [Kaggle Store Sales](https://www.kaggle.com/competitions/store-sales-time-series-forecasting/data). Place `train.csv` in the notebook's working directory.
-2. Run all cells in order. The first cell installs the dependencies. For local use, start Jupyter with Python 3.11.
+2. Run all cells in order. The first cell installs the dependencies. For local use, start Jupyter with Python 3.12.
 3. Open `metrics.csv` for the leaderboard and `forecasts.csv` for daily predictions alongside actual sales. Inspect the rolling error plot to see when each model struggles.
 
 ## Reading the results
@@ -16,8 +16,20 @@ Lower MAE means fewer units of error on an average day. RMSE gives larger misses
 
 The notebook sums sales across stores and families for each recorded date. It assumes promotion counts are available when planning the forecast. Training dates follow the source calendar, which omits some holidays. The LSTM feeds its own predictions back into its 30-observation window. No actual holdout sales enter that window.
 
-The previous run used observed sales inside the LSTM forecast horizon. Rerun this version before comparing model scores. A single cutoff cannot establish performance across all seasons.
 
-## Check the forecast logic
+## Reproduced sample run
 
-After installing the dependencies, run `python test_evaluation.py`. It checks the training cutoff, weekly baseline and recursive predictions using synthetic daily data.
+The 3,000,888-row public training file yielded a holdout from 18 May through 15 August 2017. SARIMAX keeps the daily calendar, treating unreported sales as missing. Its promotion regressor is zero on missing dates. Prophet uses observed dates and the LSTM uses observed sequences.
+
+| Forecast | MAE in daily units | RMSE in daily units |
+| --- | ---: | ---: |
+| SARIMAX | 41,354 | 57,704 |
+| Prophet | 56,041 | 81,974 |
+| Last observed weekday | 93,468 | 130,809 |
+| Recursive LSTM | 138,172 | 165,490 |
+
+SARIMAX reduced MAE by 55.76% against the weekday baseline on this split. The LSTM performed worse than that baseline. Results vary by platform and training run. Check more forecast origins and confirm promotion availability before using these predictions for inventory decisions.
+
+## Local checks
+
+Use a clean Python 3.12 environment. Install the direct dependencies with `python -m pip install -r requirements.txt`. Run `python test_evaluation.py` for a synthetic regression test. Use a separate working directory for full notebook runs because exports replace files with the same names. Only use public samples in shared notebooks. Keep local data, generated CSV files and notebook cell outputs out of Git.

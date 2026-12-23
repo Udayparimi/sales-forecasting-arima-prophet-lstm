@@ -26,6 +26,14 @@ def test_fixed_origin():
     exec(code[2][code[2].index("daily ="):], gap)
     assert list(gap["weekly"][:8]) == [103, 104, 105, 99, 107, 108, 109, 103]
 
+    # The state-space model needs a supported calendar even with a holiday gap.
+    exec(code[3].split("sarimax_model =")[0], gap)
+    calendar = gap["calendar_train"]
+    assert calendar.index.freqstr == "D"
+    assert pd.isna(calendar.iloc[106].sales)
+    assert gap["exog_train"].iloc[106, 0] == 0
+    assert calendar.index[-1] + pd.Timedelta(days=1) == gap["test"].index[0]
+
     def plus_one(window, training):
         return window[:, -1, 0:1] + 1 / 109
 
