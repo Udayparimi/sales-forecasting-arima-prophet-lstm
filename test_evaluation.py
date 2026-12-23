@@ -21,6 +21,11 @@ def test_fixed_origin():
     assert list(scope["weekly"][:8]) == [103, 104, 105, 106, 107, 108, 109, 103]
     exec(code[10].split("y_pred_final =")[0], scope)
 
+    # A missing weekday falls back to its previous occurrence.
+    gap = dict(pd=pd, np=np, df=data.drop(index=106))
+    exec(code[2][code[2].index("daily ="):], gap)
+    assert list(gap["weekly"][:8]) == [103, 104, 105, 99, 107, 108, 109, 103]
+
     def plus_one(window, training):
         return window[:, -1, 0:1] + 1 / 109
 
